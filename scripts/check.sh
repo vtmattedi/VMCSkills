@@ -68,8 +68,17 @@ if ! git fetch --no-tags --no-recurse-submodules origin "+refs/heads/$branch:$re
 fi
 tip="$(git rev-parse --verify "$ref^{commit}")" || skip fetch-failed
 if [[ "$head" == "$tip" ]]; then save current "$head"; exit 0; fi
-if git merge-base --is-ancestor "$tip" "$head"; then save ahead "$head"; exit 0; fi
-if ! git merge-base --is-ancestor "$head" "$tip"; then save diverged "$head"; exit 0; fi
+if git merge-base --is-ancestor "$tip" "$head"; then
+  save ahead "$head"; exit 0
+else
+  [[ $? == 1 ]] || skip ancestry-failed
+fi
+if git merge-base --is-ancestor "$head" "$tip"; then
+  :
+else
+  [[ $? == 1 ]] || skip ancestry-failed
+  save diverged "$head"; exit 0
+fi
 if [[ "$mode" == check ]]; then save available "$head"; exit 0; fi
 # Do not update a checkout that changed during the fetch.
 [[ "$(git symbolic-ref --quiet --short HEAD)" == "$branch" && "$(git rev-parse HEAD)" == "$head" && "$(git remote get-url origin)" == "$remote" && "$(git rev-parse --symbolic-full-name '@{upstream}')" == "$upstream" ]] || skip checkout-changed

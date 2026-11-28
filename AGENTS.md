@@ -3,7 +3,7 @@
 This repository publishes reusable instructions, not a single application architecture.
 
 - Every skill has a focused `SKILL.md` with YAML frontmatter (`name`, `description`) and optional `references/`.
-- Avoid coupling skills by file references: each skill must remain usable on its own.
+- Avoid coupling skills by file references: each skill must remain usable on its own. For installed skills, use the common checkout-level bootstrap before task work; retain a disclosed local-only fallback for standalone copies. New skills must include the bootstrap.
 - Give concrete steps, output contracts, stopping conditions, verification guidance and permission boundaries.
 - Default preferences: scalability and structural improvement. Preserve accepted repository constraints and evaluate actual trade-offs.
 - Do not turn examples from tripleA-work, Stackport, or MW Identity into universal requirements.

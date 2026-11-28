@@ -1,6 +1,10 @@
 param([switch]$CheckOnly, [switch]$Force)
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
+# Nonzero native exit codes are interpreted explicitly below (including ancestry false).
+if (Get-Variable PSNativeCommandUseErrorActionPreference -ErrorAction SilentlyContinue) {
+  $PSNativeCommandUseErrorActionPreference = $false
+}
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 function Report([string]$Status) { Write-Output "VMC_BOOTSTRAP status=$Status" }
 function GitValue([string[]]$Arguments) {

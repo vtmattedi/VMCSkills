@@ -61,7 +61,9 @@ class BootstrapTests(unittest.TestCase):
             'sys.exit(subprocess.call([os.environ["VMC_TEST_REAL_GIT"], *args]))\n',
             encoding="utf-8")
         if os.name == "nt":
-            (shim / "git.cmd").write_text(f'@"{sys.executable}" "%~dp0git-wrapper.py" %*\n', encoding="utf-8")
+            (shim / "git.ps1").write_text(
+                "& '" + sys.executable.replace("'", "''") + "' (Join-Path $PSScriptRoot 'git-wrapper.py') @args\n"
+                "exit $LASTEXITCODE\n", encoding="utf-8")
         else:
             launcher = shim / "git"
             launcher.write_text(f'#!/bin/sh\nexec "{sys.executable}" "$(dirname "$0")/git-wrapper.py" "$@"\n',
@@ -162,6 +164,20 @@ class BootstrapTests(unittest.TestCase):
         self.git(self.repo, "branch", "--unset-upstream")
         self.check("no-upstream")
         self.assertEqual(self.count(), 0)
+
+    def test_preview_channel_and_mismatched_upstream(self):
+        preview = "feat/engineering-skills-v1"
+        self.git(self.seed, "switch", "-c", preview)
+        self.git(self.seed, "push", "-u", "origin", preview)
+        self.git(self.repo, "fetch", "origin")
+        self.git(self.repo, "switch", "--track", "origin/" + preview)
+        self.check("current")
+        tip = self.upstream_commit()
+        self.check("updated", force=True)
+        self.assertEqual(self.head(), tip)
+        self.git(self.repo, "branch", "--set-upstream-to=origin/main")
+        self.check("unexpected-upstream")
+        self.assertEqual(self.count(), 2)
 
     def test_lock_and_offline(self):
         (self.state / "lock").mkdir(parents=True)

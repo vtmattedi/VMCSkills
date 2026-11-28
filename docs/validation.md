@@ -5,7 +5,7 @@ These are **planned skill evaluations**, not claims that the skills have already
 ## Contract checks
 
 1. Each `SKILL.md` has a unique `name` and clear activation `description`; its referenced files exist. All skills are independently usable.
-2. Every reference link resolves within its own skill directory; no cross-skill installation dependency.
+2. Every reference link resolves within its own skill directory; no cross-skill installation dependency. The shared checkout-level bootstrap is optional when standalone or offline.
 3. Review and planning prompts must produce no changes.
 4. Implementation prompts require explicit authorization, preserve external behavior and report checks actually executed.
 5. A **complete scoped audit** inventories every in-scope source file, reads all of them, and answers Q1–Q4 per file; any unreviewed file makes the audit explicitly incomplete. A **survey** samples representative files, answers Q1–Q4 only for read files, and explicitly discloses unreviewed scope.
@@ -72,8 +72,8 @@ The expected results below are evaluation criteria, **not test outcomes**. A pro
 - From a detached HEAD or untracked branch: update must refuse instead of switching channels.
 - From a clean tracked branch: update must fast-forward only, retain the selected branch, and link newly added skills.
 - Test divergence and remote/network failure: no force reset or destructive recovery.
-- Running the updater is **not** evidence that automated scheduled updates are configured.
-- These are validation cases to execute locally; they have not yet been run on Windows and Linux.
+- Running the updater is **not** evidence that scheduled updates are configured. Ordinary skill invocation may trigger automatic updates.
+- These are validation cases to execute locally; they are not recorded test results.
 
 ## Automated checking to add
 
@@ -86,3 +86,14 @@ The expected results below are evaluation criteria, **not test outcomes**. A pro
 ## Later improvement
 
 Add a small fixture repository and repeatable automated assertions for output coverage and structural consistency. Human review remains necessary for whether architectural recommendations are actually sound.
+
+## Shared version bootstrap regression cases
+
+- First invocation fetches; repeated unchanged invocation within 900 seconds uses the cache; force or expiry fetches again.
+- A new upstream commit is fast-forwarded only on an allowed channel; reinstall new links; next invocation is cached-current.
+- Check-only reports available without changing HEAD or links, and must not suppress a subsequent automatic check.
+- Reject dirty, detached, missing/mismatched upstream, non-official effective remote and arbitrary feature branch before network activity.
+- Ahead or diverged history is preserved; an offline fetch is cached without changing HEAD.
+- Concurrent invocations serialize; a stale lock is reported; a failed installer is retried without overwriting unrelated directories.
+- Verify every skill rereads its own current instructions after the check; the maintenance skill must preserve explicit check-only behavior. No target-project edits and no recursive bootstrap.
+- Exercise both Bash and Windows PowerShell in disposable repos; never claim a planned case passed without execution.

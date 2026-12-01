@@ -119,7 +119,25 @@ bash ~/dev/VMCSkills/scripts/update.sh
 
 The updater pulls **only the currently checked-out branch's upstream**, using fast-forward-only Git behavior. It refuses dirty working trees, detached HEADs, and missing upstreams. It then reruns the installation script so newly added skills are linked; existing links remain. It will **not** discard edits, force-reset history, switch branches or replace unrelated skill directories. If the source repository's checkout is customized, review it before enabling automatic updates.
 
-**Automatic updates are optional, not enabled by these scripts.** You can later schedule `update.ps1` with Windows Task Scheduler or `update.sh` with a systemd user timer/cron. For unattended updates, follow stable `main` rather than a development branch. Restart or refresh the agent if a new skill does not appear; sessions already running may still have old instructions loaded.
+### Invocation-triggered automatic updates
+
+Ordinary VMCSkills run a shared bootstrap before task work. It checks the official GitHub repository's selected channel (stable `main` or the explicit preview `feat/engineering-skills-v1`) and automatically fast-forwards clean checkouts that are strictly behind. It re-runs the installer, then the agent rereads the on-disk skill. The bootstrap never edits the target project. Arbitrary branches, forks, missing/mismatched upstreams, detached HEADs, dirty or diverged checkouts are skipped.
+
+Remote results are cached for 900 seconds per checkout, mode, channel, remote and HEAD, including offline results. A changed HEAD invalidates a cache hit. A per-checkout lock serializes bootstrap invocations; if interrupted and a lock remains, remove it manually only after confirming no bootstrap is running. Failed link installation is retried on the next automatic invocation. The cache and lock live in Git metadata, not tracked files.
+
+To check immediately without merging or relinking:
+
+```bash
+bash ~/dev/VMCSkills/scripts/check.sh --check-only --force
+```
+
+```powershell
+& (Join-Path $repo 'scripts/check.ps1') -CheckOnly -Force
+```
+
+Check-only refreshes Git metadata and its own cache, not HEAD or working-tree files. The explicit updater bypasses the invocation cache. Agent shell permissions and support for rereading instructions are prerequisites; offline or blocked checks are reported and local instructions remain available. Do not run the bootstrap if the user prohibits networking or writes.
+
+No scheduled or background task is installed. The automatic update happens only on skill invocation. Use the stable branch for reviewed release updates; preview changes may be less tested. Restart or refresh the agent if a new skill does not appear.
 
 If installation reports an existing directory conflict, inspect it and resolve the naming conflict manually. Do not delete a directory merely to make the installation succeed.
 

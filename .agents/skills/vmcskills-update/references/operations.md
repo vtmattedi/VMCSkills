@@ -23,6 +23,8 @@ Scripts always discover the repository relative to their own location. When usin
 - Stable: `main` (once skills are merged and validated).
 - Preview: `feat/engineering-skills-v1` (current implementation).
 - `git pull --ff-only` updates the checked-out branch from its configured upstream. It never changes from preview to stable.
+- Ordinary skill bootstrap uses `scripts/check.sh` / `scripts/check.ps1`, checks the official effective origin and matching upstream, and fast-forwards only the two named channels. Cache: 900 seconds, per mode and HEAD. No scheduling.
+- Explicit check: `check.sh --check-only --force` or `check.ps1 -CheckOnly -Force` (refreshes private Git metadata/cache, no merge/install). Explicit update bypasses the cache.
 
 ## Common blockers
 
@@ -35,6 +37,8 @@ Scripts always discover the repository relative to their own location. When usin
 | Existing skill target | Leave untouched; verify and manually resolve naming conflict. |
 | Permissions/junction creation | Check filesystem permissions or run an appropriate shell under the user's account. |
 | Agent does not list a new skill | Verify `SKILL.md` exists behind the link; reopen the agent session. |
+| Bootstrap busy | Wait for the active check; remove a stale metadata lock only after confirming no process is running. |
+| Install failed | Resolve the reported destination conflict; pending installation is retried on the next automatic invocation. |
 | Scheduled update | Not enabled by installation; configure separately if requested. |
 
 ## Verification

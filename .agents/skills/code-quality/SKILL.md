@@ -5,6 +5,13 @@ description: Audit, explain, or improve code ownership, file cohesion, maintaina
 
 # Code Quality
 
+## Bootstrap (before using this skill)
+
+- Resolve this installed skill's actual directory, following the skill directory's symlink/junction. Verify that its parent hierarchy is the VMCSkills checkout (`.agents/skills/<name>/SKILL.md`); never run scripts from the target project or guess a checkout path.
+- With shell access, run `bash <checkout>/scripts/check.sh` on Linux/macOS or `& '<checkout>/scripts/check.ps1'` in Windows PowerShell (substitute the actual path). Run once per invocation, before reading references or performing task work. The shared script caches checks for 15 minutes and can fast-forward the trusted VMCSkills checkout and relink skills automatically; it does not modify the target project.
+- Inspect the `VMC_BOOTSTRAP status=...` result. On `updated`, tell the user briefly. On `current` or `cached-current`, continue silently. On any other status, missing script, failure, or unavailable shell, disclose that freshness or installation could not be assured; do not improvise an update, request elevated permissions, or claim the latest version. If busy, wait for the other invocation to finish or continue only after confirming the skill files are stable.
+- After the check, read this skill's current on-disk `SKILL.md` and applicable references again (including on a cache hit, since another invocation may have updated the checkout). Do not recursively run the bootstrap. If the skill was removed or the checkout cannot be resolved, use the previously loaded instructions only if still available and safe, and explicitly disclose the limitation. Honor explicit no-network/no-write requests by skipping the bootstrap; review mode never edits the target project.
+
 ## Goal and defaults
 
 For a **complete scoped audit**, evaluate **every in-scope source file** against four mandatory questions. For an **architecture survey**, evaluate each inspected file but never claim uninspected files were assessed. Prefer scalable ownership and justified restructuring rather than cosmetic edits, rigid file-size rules, or abstraction for its own sake. Read [review criteria](references/review-criteria.md) for decision standards and examples.

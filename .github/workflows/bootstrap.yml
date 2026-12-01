@@ -1,0 +1,29 @@
+name: Bootstrap regression tests
+on:
+  pull_request:
+  push:
+    branches: [main, feat/engineering-skills-v1]
+permissions:
+  contents: read
+jobs:
+  bootstrap:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            shell: bash
+          - os: windows-latest
+            shell: powershell
+          - os: windows-latest
+            shell: pwsh
+    runs-on: ${{ matrix.os }}
+    env:
+      VMC_TEST_SHELL: ${{ matrix.shell }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run bootstrap fixture tests
+        run: python tests/test_bootstrap.py

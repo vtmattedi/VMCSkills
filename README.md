@@ -78,7 +78,7 @@ Keep **one Git clone** as the source of truth. The included scripts link every d
 $dev = Join-Path $HOME 'dev'
 New-Item -ItemType Directory -Force $dev | Out-Null
 $repo = Join-Path $dev 'VMCSkills'
-git clone --branch feat/engineering-skills-v1 https://github.com/vtmattedi/VMCSkills.git $repo
+git clone https://github.com/vtmattedi/VMCSkills.git $repo
 & (Join-Path $repo 'scripts/install.ps1')
 ```
 
@@ -86,18 +86,19 @@ git clone --branch feat/engineering-skills-v1 https://github.com/vtmattedi/VMCSk
 
 ```bash
 mkdir -p ~/dev
-git clone --branch feat/engineering-skills-v1 https://github.com/vtmattedi/VMCSkills.git ~/dev/VMCSkills
+git clone https://github.com/vtmattedi/VMCSkills.git ~/dev/VMCSkills
 bash ~/dev/VMCSkills/scripts/install.sh
 ```
 
-These clone commands intentionally use the current **preview branch** because the skills are not yet merged to `main`. After release, switch the clone to `main` once and follow only that stable branch:
+These commands follow `main`, the stable channel. A clone made earlier from the preview branch `feat/engineering-skills-v1` (now merged and deleted) must be switched once, or it stops receiving updates:
 
 ```bash
+git -C ~/dev/VMCSkills fetch --prune
 git -C ~/dev/VMCSkills switch main
-git -C ~/dev/VMCSkills pull --ff-only
+git -C ~/dev/VMCSkills branch -D feat/engineering-skills-v1
 ```
 
-On Windows, use `git -C $repo switch main` and `git -C $repo pull --ff-only`. Do not switch before the skills have been merged to `main`. If the clone already exists, **do not clone again**: run the relevant install script from it.
+On Windows, run the same commands with `git -C $repo`. If the clone already exists, **do not clone again**: run the relevant install script from it.
 
 ## Update the installed skills
 
